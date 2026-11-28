@@ -144,6 +144,10 @@ for (const viewport of viewports) {
 
 test.describe('morph background resilience', () => {
   test('stays contained through rotation and resize', async ({ page, browser }) => {
+    const resizeObserverErrors: string[] = []
+    page.on('pageerror', (error) => {
+      if (error.message.includes('ResizeObserver loop completed')) resizeObserverErrors.push(error.message)
+    })
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     await hideForeground(page)
@@ -154,6 +158,8 @@ test.describe('morph background resilience', () => {
       await expectStageContained(page)
       await expectClippedToShape(page, browser, `${size.width}x${size.height}`, [0xe8, 0xe8, 0xe5])
     }
+    await page.waitForTimeout(100)
+    expect(resizeObserverErrors).toEqual([])
   })
 
   test('reduced motion renders the final shape without animating', async ({ browser }) => {
@@ -162,13 +168,16 @@ test.describe('morph background resilience', () => {
     await page.goto('/')
     await hideForeground(page)
     await page.waitForTimeout(300)
+    const initial = await page.locator('.morphing-background__masked').evaluate((layer) => getComputedStyle(layer).clipPath)
     await page.evaluate(() => {
       history.pushState({}, '', '/projects')
       dispatchEvent(new PopStateEvent('popstate'))
     })
-    const first = await page.locator('.morphing-background__masked').evaluate((layer) => getComputedStyle(layer).clipPath)
+    const layer = page.locator('.morphing-background__masked')
+    await expect.poll(() => layer.evaluate((element) => getComputedStyle(element).clipPath)).not.toBe(initial)
+    const first = await layer.evaluate((element) => getComputedStyle(element).clipPath)
     await page.waitForTimeout(120)
-    const second = await page.locator('.morphing-background__masked').evaluate((layer) => getComputedStyle(layer).clipPath)
+    const second = await layer.evaluate((element) => getComputedStyle(element).clipPath)
     expect(second).toBe(first)
     await expectClippedToShape(page, browser, 'reduced motion', [0xe8, 0xe8, 0xe5])
     await context.close()

@@ -185,11 +185,22 @@ function HomePage() {
     }
 
     updateTabletRegion()
-    const observer = new ResizeObserver(updateTabletRegion)
+    let observerFrame = 0
+    const scheduleUpdate = () => {
+      if (observerFrame) return
+      observerFrame = window.requestAnimationFrame(() => {
+        observerFrame = 0
+        updateTabletRegion()
+      })
+    }
+    const observer = new ResizeObserver(scheduleUpdate)
     observer.observe(page)
     const workspace = page.querySelector('.horizontal-workspace')
     if (workspace) observer.observe(workspace)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(observerFrame)
+    }
   }, [isMobile, isTablet])
 
   useLayoutEffect(() => {
@@ -234,16 +245,25 @@ function HomePage() {
     }
 
     measureBounds()
-    const resizeObserver = new ResizeObserver(measureBounds)
+    let measureFrame = 0
+    const scheduleMeasure = () => {
+      if (measureFrame) return
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0
+        measureBounds()
+      })
+    }
+    const resizeObserver = new ResizeObserver(scheduleMeasure)
     resizeObserver.observe(collage)
     for (const child of Array.from(collage.children)) {
       if (child instanceof HTMLElement && child.tagName !== 'DIALOG') resizeObserver.observe(child)
     }
-    const mutationObserver = new MutationObserver(measureBounds)
+    const mutationObserver = new MutationObserver(scheduleMeasure)
     mutationObserver.observe(collage, { childList: true })
     return () => {
       resizeObserver.disconnect()
       mutationObserver.disconnect()
+      window.cancelAnimationFrame(measureFrame)
     }
   }, [tabletRegion, tabletLayout.scale, isMobile, isTablet])
 
@@ -272,11 +292,22 @@ function HomePage() {
     }
 
     updateRegion()
-    const observer = new ResizeObserver(updateRegion)
+    let observerFrame = 0
+    const scheduleUpdate = () => {
+      if (observerFrame) return
+      observerFrame = window.requestAnimationFrame(() => {
+        observerFrame = 0
+        updateRegion()
+      })
+    }
+    const observer = new ResizeObserver(scheduleUpdate)
     observer.observe(page)
     const workspace = page.querySelector('.horizontal-workspace')
     if (workspace) observer.observe(workspace)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(observerFrame)
+    }
   }, [isMobile, isTablet])
 
   useLayoutEffect(() => {
@@ -321,16 +352,25 @@ function HomePage() {
     }
 
     measureBounds()
-    const resizeObserver = new ResizeObserver(measureBounds)
+    let measureFrame = 0
+    const scheduleMeasure = () => {
+      if (measureFrame) return
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0
+        measureBounds()
+      })
+    }
+    const resizeObserver = new ResizeObserver(scheduleMeasure)
     resizeObserver.observe(collage)
     for (const child of Array.from(collage.children)) {
       if (child instanceof HTMLElement && child.tagName !== 'DIALOG') resizeObserver.observe(child)
     }
-    const mutationObserver = new MutationObserver(measureBounds)
+    const mutationObserver = new MutationObserver(scheduleMeasure)
     mutationObserver.observe(collage, { childList: true })
     return () => {
       resizeObserver.disconnect()
       mutationObserver.disconnect()
+      window.cancelAnimationFrame(measureFrame)
     }
   }, [desktopRegion, desktopLayout.scale, isMobile, isTablet])
 
@@ -457,20 +497,35 @@ function App() {
     if (!site || !header || !wordmark || !nav || !footer) return
 
     const updateRegionHeights = () => {
-      site.style.setProperty('--site-header-height', `${header.getBoundingClientRect().height}px`)
-      site.style.setProperty('--site-wordmark-height', `${wordmark.getBoundingClientRect().height}px`)
-      site.style.setProperty('--site-nav-height', `${nav.getBoundingClientRect().height}px`)
-      site.style.setProperty('--site-footer-height', `${footer.getBoundingClientRect().height}px`)
+      const heights = [
+        ['--site-header-height', header],
+        ['--site-wordmark-height', wordmark],
+        ['--site-nav-height', nav],
+        ['--site-footer-height', footer],
+      ] as const
+      for (const [property, element] of heights) {
+        const height = `${element.getBoundingClientRect().height}px`
+        if (site.style.getPropertyValue(property) !== height) site.style.setProperty(property, height)
+      }
     }
     updateRegionHeights()
 
-    const observer = new ResizeObserver(updateRegionHeights)
+    let observerFrame = 0
+    const scheduleUpdate = () => {
+      if (observerFrame) return
+      observerFrame = window.requestAnimationFrame(() => {
+        observerFrame = 0
+        updateRegionHeights()
+      })
+    }
+    const observer = new ResizeObserver(scheduleUpdate)
     observer.observe(header)
     observer.observe(wordmark)
     observer.observe(nav)
     observer.observe(footer)
     return () => {
       observer.disconnect()
+      window.cancelAnimationFrame(observerFrame)
       site.style.removeProperty('--site-header-height')
       site.style.removeProperty('--site-wordmark-height')
       site.style.removeProperty('--site-nav-height')
