@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { useMediaQuery } from './HomeAudio'
 import RetroWindow from './RetroWindow'
 
-function EyeOfHorusContent() {
+function EyeOfHorusContent({ staticArt = false }: { staticArt?: boolean }) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const [animationFailed, setAnimationFailed] = useState(false)
+  const animationIsDisabled = staticArt || reducedMotion
 
   return (
     <article className="intro-panel eye-panel">
@@ -19,10 +18,10 @@ function EyeOfHorusContent() {
       </div>
       <div className="eye-panel__art">
         <img
-          className="eye-panel__animation"
-          src={reducedMotion || animationFailed ? '/rotating-eye-static.webp' : '/rotating-eye.webp'}
+          className={`eye-panel__animation${animationIsDisabled ? ' eye-panel__animation--static' : ''}`}
+          src="/rotating-eye-static.webp"
           alt=""
-          onError={() => setAnimationFailed(true)}
+          aria-hidden="true"
         />
       </div>
     </article>
@@ -35,6 +34,7 @@ export default function EyeOfHorusPanel() {
       title="Eye of Horus"
       accessibleLabel="Eye of Horus information panel"
       singleContentMount
+      collapsedContent={<EyeOfHorusContent staticArt />}
       className="retro-window--eye-horus"
     >
       <EyeOfHorusContent />

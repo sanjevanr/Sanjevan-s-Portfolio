@@ -11,6 +11,7 @@ type RetroWindowProps = {
   showControls?: boolean
   showTitle?: boolean
   singleContentMount?: boolean
+  collapsedContent?: ReactNode
   disableCloseControl?: boolean
   expandedCloseWithRedButton?: boolean
   expandedCloseAndRestore?: boolean
@@ -26,6 +27,7 @@ export default function RetroWindow({
   showControls = true,
   showTitle = false,
   singleContentMount = false,
+  collapsedContent,
   disableCloseControl = false,
   expandedCloseWithRedButton = false,
   expandedCloseAndRestore = false,
@@ -71,7 +73,9 @@ export default function RetroWindow({
           )}
           {showTitle && <h2 className="retro-window__title">{title}</h2>}
         </header>
-        {(!singleContentMount || !dialogIsOpen) && <div className="retro-window__body">{children}</div>}
+        {singleContentMount && dialogIsOpen
+          ? collapsedContent && <div className="retro-window__body">{collapsedContent}</div>
+          : <div className="retro-window__body">{children}</div>}
       </section>
 
       {canMaximise && (

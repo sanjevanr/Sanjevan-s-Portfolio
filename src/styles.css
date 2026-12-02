@@ -2401,6 +2401,7 @@ body {
   width: 110px;
   flex: 0 0 auto;
   align-self: center;
+  perspective: 720px;
 }
 
 .eye-panel__animation {
@@ -2408,6 +2409,17 @@ body {
   width: 100%;
   height: auto;
   object-fit: contain;
+  animation: eye-coin-turn 3.2s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.eye-panel__animation--static {
+  animation: none;
+}
+
+@keyframes eye-coin-turn {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
 }
 
 .eye-panel__copy {
@@ -2416,29 +2428,46 @@ body {
 }
 
 .retro-window__dialog.retro-window--eye-horus {
-  width: min(90vw, 760px);
+  width: min(90vw, 880px);
   max-width: 90vw;
-  max-height: 85dvh;
-  overflow: auto;
+  max-height: calc(
+    100dvh -
+    32px -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom)
+  );
+  overflow: hidden;
 }
 
 .retro-window__dialog.retro-window--eye-horus .retro-window__dialog-body {
-  max-height: calc(85dvh - 36px);
+  display: block;
+  width: 100%;
+  max-height: calc(
+    100dvh -
+    80px -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom)
+  );
   overflow: auto;
-  padding: clamp(12px, 2vw, 24px);
+  padding: 8px;
 }
 
 .retro-window__dialog.retro-window--eye-horus .eye-panel {
-  gap: 20px;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
 }
 
 .retro-window__dialog.retro-window--eye-horus .eye-panel__art {
-  width: clamp(180px, 24vw, 220px);
+  width: 100%;
   flex-basis: auto;
 }
 
 .retro-window__dialog.retro-window--eye-horus .eye-panel__copy {
-  max-width: 440px;
+  max-width: none;
 }
 
 .moodboard-collage > .photo-frame--standalone,
@@ -2954,12 +2983,6 @@ body {
   .retro-window__dialog.retro-window--eye-horus {
     width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
-    max-height: calc(
-      100dvh -
-      24px -
-      env(safe-area-inset-top) -
-      env(safe-area-inset-bottom)
-    );
   }
 
   .horizontal-workspace
@@ -2984,13 +3007,12 @@ body {
   }
 
   .retro-window__dialog.retro-window--eye-horus .eye-panel {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
   .retro-window__dialog.retro-window--eye-horus .eye-panel__art {
-    width: min(220px, 60vw);
+    width: min(180px, 55vw);
     flex-basis: auto;
     align-self: center;
   }
@@ -3064,6 +3086,17 @@ body {
     min-height: 208px;
     padding: 12px;
     gap: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .retro-window__dialog.retro-window--eye-horus .eye-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .retro-window__dialog.retro-window--eye-horus .eye-panel__art {
+    width: min(180px, 55vw);
   }
 }
 
